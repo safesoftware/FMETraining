@@ -23,13 +23,16 @@ learning path → course → lesson (in Academy order), with every older version
   - Versioned paths (`…-2023-1`) match the exact course title, including version.
   - Current paths match the title without its version; the highest version is shown as current,
     the rest as "older".
-- **Nothing disappears**: paths, courses and lessons that drop out of Skilljar stay in
-  `academy-map.json`, marked `removed`.
-- **Public repo safety**: hidden paths and other domains are excluded from the map; the API script
-  only calls structural endpoints and never prints responses.
+- **Nothing disappears**: paths, courses, lessons and standalone courses that drop out of Skilljar
+  stay in `academy-map.json`, marked `removed`.
+- **Lessons with nothing to back up** (sections, quizzes, live sessions, assets and similar types,
+  plus the titles in `lesson_titles_not_backed_up`) are not counted as missing.
+- **Public repo safety**: hidden paths, hidden standalone courses and other domains are excluded
+  from the map; the API script only calls structural endpoints and never prints responses.
 
 ## config.json
 
+- `exclude_hidden_paths`, `exclude_hidden_courses`: keep hidden content out of the public map (default true).
 - `path_folder_aliases`: S3 folder → Skilljar path slug, when they differ.
 - `lesson_titles_not_backed_up`: lesson titles that are never scraped (not flagged as missing).
 - `exclude_course_title_patterns`: test/clone courses kept out of the standalone list.

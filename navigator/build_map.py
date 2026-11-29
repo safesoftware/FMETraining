@@ -11,10 +11,12 @@ Rules
 - Versioned paths (slug ends -YYYY-N) use copies whose course folder equals the course title exactly.
 - Current paths use every copy whose course folder equals the course title with its version suffix
   removed. The highest version is "current"; the rest are listed as older versions.
-- Courses not in any path (standalone / live courses) match the same way.
+- Courses not in any path (standalone / live courses) match the same way. Hidden standalone courses
+  are left out.
 - Copies no course uses go to "unmatched".
-- Paths, courses and lessons in the previous map that Skilljar no longer returns are kept, marked
-  "removed", so older material never disappears from the page.
+- Paths, courses, lessons and standalone courses in the previous map that Skilljar no longer returns
+  are kept, marked "removed", so older material never disappears from the page. A standalone course
+  that is now hidden, or that has moved into a path, is not kept.
 - Hidden paths and paths on other domains are left out entirely (this file is committed to a public repo).
 """
 import json
@@ -26,7 +28,8 @@ from pathlib import Path
 
 VERSION_SUFFIX = re.compile(r"\s+\d{4}\.\d+\s*$")
 SLUG_VERSION = re.compile(r"-(\d{4})-(\d+)$")
-LESSON_TYPES_WITHOUT_COPY = {"QUIZ", "VILT", "IE_EXAM", "WIDGET", "ASSET", "WEB_PACKAGE"}
+# SECTION lessons are curriculum headers with no content, so there is nothing to back up
+LESSON_TYPES_WITHOUT_COPY = {"SECTION", "QUIZ", "VILT", "IE_EXAM", "WIDGET", "ASSET", "WEB_PACKAGE"}
 
 
 def norm(s):
@@ -214,13 +217,38 @@ def main(snapshot_p, s3_p, prev_p, out_p, config_p="config.json"):
     out_paths = [path_entry(p, True) for p in versioned] + [path_entry(p, False) for p in current]
 
     # standalone courses (not in any path): match on any path folder
-    standalone = []
+    def excluded_title(title):
+        return not title or any(re.search(x, title) for x in excluded)
+
+    standalone, hidden = [], []
     for c in snap.get("unlinked_courses", []):
-        if not c.get("title") or any(re.search(x, c["title"]) for x in excluded):
+        if excluded_title(c.get("title")):
             continue  # course deleted in Skilljar, or a test/clone course
+        if cfg.get("exclude_hidden_courses", True) and c.get("is_hidden"):
+            hidden.append(c)  # hidden courses stay out of this public file
+            continue
         got = idx.take(None, c["title"], exact=False)
         if got:
             standalone.append(build_course(c, got, academy_url, no_backup))
+
+    # standalone courses from the previous map that Skilljar no longer returns: rebuild them from their
+    # last known lessons, with today's S3 copies, and mark them removed
+    in_paths = [c for p in out_paths for c in p["courses"]]
+    for old in prev.get("standalone_courses", []):
+        if excluded_title(old.get("title")):
+            continue
+        if find(standalone, old, "course_id", "title") or find(in_paths, old, "course_id", "title") \
+                or find(hidden, old, "course_id", "title"):
+            continue  # still live, moved into a path, or now hidden
+        known = {"course_id": old.get("course_id"), "title": old["title"], "slug": old.get("slug"),
+                 "order": old.get("order"),
+                 "lessons": [{"id": l.get("lesson_id"), "title": l["title"], "order": l.get("order"),
+                              "type": l.get("type")} for l in old.get("lessons", [])]}
+        entry = build_course(known, idx.take(None, old["title"], exact=False), academy_url, no_backup)
+        entry["status"] = "removed"
+        for l in entry["lessons"]:
+            l["status"] = "removed"
+        standalone.append(entry)
 
     # unmatched copies, grouped by folder
     groups = defaultdict(list)
@@ -264,7 +292,9 @@ def main(snapshot_p, s3_p, prev_p, out_p, config_p="config.json"):
         "lessons_in_paths": count(lambda l: True),
         "lessons_with_copy": count(lambda l: l["copies"]),
         "lessons_missing_copy": count(lambda l: l["expects_copy"] and not l["copies"]),
-        "standalone_courses": len(standalone),
+        "standalone_courses": sum(1 for c in standalone if c["status"] == "live"),
+        "standalone_courses_removed": sum(1 for c in standalone if c["status"] == "removed"),
+        "standalone_courses_skipped_hidden": len(hidden),
         "s3_copies": len(s3["lessons"]),
         "s3_punctuation_duplicates_collapsed": collapsed,
         "s3_copies_unmatched": sum(len(u["lessons"]) for u in unmatched),

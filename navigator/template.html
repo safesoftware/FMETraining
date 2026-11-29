@@ -135,7 +135,7 @@ mark { background: #ffe58f; color: inherit; border-radius: 2px; }
                  : link(x.url, x.title)))));
   }
 
-  function course(c, idx) {
+  function course(c, idx, removedLabel = 'removed from path') {
     const content = (c.lessons || []).filter(l => l.expects_copy !== false);
     const n = content.length;
     const backed = content.filter(l => l.copies && l.copies.length).length;
@@ -143,7 +143,7 @@ mark { background: #ffe58f; color: inherit; border-radius: 2px; }
       el('span', { class: 'ptitle' }, `${idx != null ? idx + 1 + '. ' : ''}${c.title}`),
       c.versions && c.versions.length ? el('span', { class: 'chip cur' }, c.versions[0]) : null,
       n ? el('span', { class: backed < n ? 'chip warn' : 'meta' }, `${backed}/${n} lessons backed up`) : null,
-      c.status === 'removed' ? el('span', { class: 'chip removed' }, 'removed from path') : null,
+      c.status === 'removed' ? el('span', { class: 'chip removed' }, removedLabel) : null,
       c.url ? link(c.url, 'Academy ↗', 'meta') : null);
     const body = el('div', { class: 'inner' },
       el('ol', { class: 'lessons' }, (c.lessons || []).map(lessonItem)),
@@ -177,8 +177,8 @@ mark { background: #ffe58f; color: inherit; border-radius: 2px; }
       } },
     { id: 'removed', label: 'Removed from Academy', intro: 'Paths that were once on academy.safe.com and have since been removed. Their last known structure is kept here.',
       items: () => DATA.paths.filter(p => p.status === 'removed').map(path) },
-    { id: 'standalone', label: 'Standalone courses', intro: 'Courses that are not part of any learning path, such as live online courses.',
-      items: () => (DATA.standalone_courses || []).map(c => course(c)) },
+    { id: 'standalone', label: 'Standalone courses', intro: 'Courses that are not part of any learning path, such as live online courses. Courses since removed from the Academy keep their last known lessons.',
+      items: () => (DATA.standalone_courses || []).map(c => course(c, null, 'removed from Academy')) },
     { id: 'unmatched', label: 'Unmatched backups', intro: 'Backups on S3 that do not match any current or archived course (clones, tests, retired courses). Grouped by folder.',
       items: () => {
         const byFolder = {};
