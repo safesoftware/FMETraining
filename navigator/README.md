@@ -55,5 +55,8 @@ learning path → course → lesson (in Academy order), with every older version
 - `sync_s3.yml` excludes `navigator/*` so the published page is never synced back into this repo.
 - The workflow writes its working files to `$RUNNER_TEMP`; only `academy-map.json` is committed.
   (Don't add dotfiles here: the sync job deletes every dotfile in the repo before it runs.)
+- The page is styled like the Academy catalog (academy.safe.com/page/full-catalog), in Archivo, the
+  Academy's fallback for its Staff font. `brand/` holds the FME Academy logo and favicon from the
+  Academy's Skilljar theme; `build_page.py` inlines them, so the page is still a single file.
 - To run locally: `python3 list_s3.py data/s3_lessons.json`, then `build_map.py` and `build_page.py`
   as in the workflow, and open `dist/index.html`.

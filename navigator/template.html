@@ -4,88 +4,147 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FME Academy Backup Navigator</title>
+<link rel="icon" type="image/png" href="__FAVICON__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&display=swap">
 <style>
 :root {
-  --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f0f2f5; --text: #1b1f24; --muted: #5b6470;
-  --border: #dde1e6; --accent: #0b6bcb; --accent-soft: #e3effb; --warn: #9a5b00; --warn-soft: #fff3df;
-  --removed: #a4262c; --removed-soft: #fde7e9; --chip: #eef1f4;
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f7f7f6; --text: #222222; --heading: #0d0d0c; --muted: #6b6b69;
+  --border: #d5d5d5; --accent: #f55215; --accent-ink: #c83d0b; --accent-soft: #fde9e0; --bar: #2c2c2b; --bar-text: #ffffff;
+  --cur: #00c8e8; --cur-ink: #0d0d0c; --warn: #8a5300; --warn-soft: #fff1d6; --removed: #a4262c; --removed-soft: #fde7e9;
+  --mark: #ffe58f;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111418; --surface: #1a1f25; --surface-2: #222830; --text: #e6e9ed; --muted: #9aa4b0;
-    --border: #2d343d; --accent: #6cb2ff; --accent-soft: #17304a; --warn: #f0b45a; --warn-soft: #3a2a12;
-    --removed: #ff8a8f; --removed-soft: #3d1a1d; --chip: #262d36;
+    --bg: #161615; --surface: #1f1f1e; --surface-2: #262625; --text: #e8e8e6; --heading: #f4f4f2; --muted: #a3a3a0;
+    --border: #3a3a38; --accent: #ff7a45; --accent-ink: #ff9a70; --accent-soft: #3a2117; --bar: #2c2c2b; --bar-text: #ffffff;
+    --cur: #00c8e8; --cur-ink: #0d0d0c; --warn: #f0b45a; --warn-soft: #3a2a12; --removed: #ff8a8f; --removed-soft: #3d1a1d;
+    --mark: #6b5a1a;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #111418; --surface: #1a1f25; --surface-2: #222830; --text: #e6e9ed; --muted: #9aa4b0;
-  --border: #2d343d; --accent: #6cb2ff; --accent-soft: #17304a; --warn: #f0b45a; --warn-soft: #3a2a12;
-  --removed: #ff8a8f; --removed-soft: #3d1a1d; --chip: #262d36;
+  --bg: #161615; --surface: #1f1f1e; --surface-2: #262625; --text: #e8e8e6; --heading: #f4f4f2; --muted: #a3a3a0;
+  --border: #3a3a38; --accent: #ff7a45; --accent-ink: #ff9a70; --accent-soft: #3a2117; --bar: #2c2c2b; --bar-text: #ffffff;
+  --cur: #00c8e8; --cur-ink: #0d0d0c; --warn: #f0b45a; --warn-soft: #3a2a12; --removed: #ff8a8f; --removed-soft: #3d1a1d;
+  --mark: #6b5a1a;
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text);
-  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-a { color: var(--accent); text-decoration: none; }
+  font: 15px/1.5 Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+a { color: var(--accent-ink); text-decoration: none; }
 a:hover { text-decoration: underline; }
-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 16px 12px; position: sticky; top: 0; z-index: 2; }
-.wrap { max-width: 1100px; margin: 0 auto; }
-h1 { font-size: 22px; margin: 0 0 4px; }
-.sub { color: var(--muted); font-size: 13px; }
-.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
-input[type=search] { flex: 1 1 260px; min-width: 0; padding: 8px 12px; font: inherit; border: 1px solid var(--border);
-  border-radius: 8px; background: var(--surface-2); color: var(--text); }
-.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
-.tabs button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border);
-  background: var(--surface); color: var(--text); cursor: pointer; }
-.tabs button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
-label.opt { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
-main { padding: 16px; }
-section > h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 20px 0 8px; }
-.intro { color: var(--muted); font-size: 13px; margin: -4px 0 10px; }
-details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin: 8px 0; }
-details details { background: var(--surface-2); border-radius: 8px; margin: 6px 0; }
-summary { cursor: pointer; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; list-style: none; }
+.hide { display: none !important; }
+
+/* top bar + breadcrumb, like the Academy header */
+.topbar { background: var(--bar); color: var(--bar-text); }
+.topbar .in, .crumbs .in { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.topbar .in { display: flex; align-items: center; gap: 18px; min-height: 64px; }
+.topbar img { height: 44px; width: auto; display: block; }
+.topbar .name { font-weight: 500; font-size: 16px; color: var(--bar-text); }
+.crumbs { background: var(--bar); color: var(--bar-text); border-top: 1px solid rgba(255,255,255,.08); font-size: 14px; }
+.crumbs .in { padding-top: 8px; padding-bottom: 10px; }
+.crumbs a { color: var(--bar-text); }
+.crumbs b { font-weight: 600; }
+.crumbs .sep { opacity: .6; margin: 0 6px; }
+
+/* page */
+.page { max-width: 1280px; margin: 0 auto; padding: 0 24px 48px; display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-areas: "side hero" "side content"; column-gap: 40px; align-items: start; }
+.side { grid-area: side; padding-top: 36px; align-self: stretch; }
+.side .sticky { position: sticky; top: 16px; }
+.content { grid-area: content; min-width: 0; }
+.hero { grid-area: hero; padding: 36px 0 8px; }
+.hero h1 { font-weight: 400; font-size: 56px; line-height: 1.05; letter-spacing: -.01em; margin: 0 0 14px; color: var(--heading); }
+.hero .sub { font-size: 18px; color: var(--muted); max-width: 760px; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--muted); margin-top: 12px; }
+.stats b { color: var(--heading); font-weight: 600; }
+
+/* sidebar filters, like the catalog's */
+.search { display: flex; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); margin-bottom: 18px; }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; padding: 8px 10px; }
+.search input:focus { outline: none; }
+.search:focus-within { border-color: var(--accent); }
+.siderow { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+.siderow button { font: inherit; background: none; border: 0; padding: 0; color: var(--accent-ink); cursor: pointer; }
+.fgroup { border-top: 1px solid var(--border); padding: 10px 0 12px; }
+.fgroup h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; color: var(--heading); }
+.fgroup h3::before { content: "▾"; display: inline-block; width: 14px; color: var(--muted); }
+.fgroup label { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; padding: 3px 0; cursor: pointer; }
+.fgroup input { accent-color: var(--accent); margin: 3px 0 0; flex: none; }
+.fgroup .n { color: var(--muted); font-size: 12px; }
+
+/* sections and cards */
+section > h2 { font-weight: 400; font-size: 28px; color: var(--heading); margin: 32px 0 4px; }
+.intro { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+details { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; margin: 10px 0; transition: border-color .15s; }
+details:hover { border-color: var(--accent); }
+details details { background: var(--surface-2); margin: 8px 0; }
+summary { cursor: pointer; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: baseline; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary::before { content: "▸"; color: var(--muted); width: 12px; flex: none; }
 details[open] > summary::before { content: "▾"; }
-.inner { padding: 0 14px 10px 34px; }
-.ptitle { font-weight: 600; flex: 0 1 auto; min-width: 0; max-width: calc(100% - 24px); }
-@media (max-width: 640px) { header { position: static; } .inner { padding-left: 14px; } }
+.inner { padding: 0 16px 12px 36px; }
+.ptitle { font-weight: 600; color: var(--heading); flex: 0 1 auto; min-width: 0; max-width: calc(100% - 24px); }
+details.path > summary .ptitle { font-size: 17px; }
 .meta { color: var(--muted); font-size: 13px; }
-.chip { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); white-space: nowrap; }
-.chip.cur { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.chip.removed { background: var(--removed-soft); color: var(--removed); }
-.chip.warn { background: var(--warn-soft); color: var(--warn); }
-a.chip:hover { text-decoration: none; filter: brightness(.95); }
+a.meta { color: var(--accent-ink); }
+.chip { display: inline-block; font-size: 12px; line-height: 18px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted); white-space: nowrap; }
+.chip.cur { background: var(--cur); border-color: var(--cur); color: var(--cur-ink); font-weight: 600; }
+.chip.removed { background: var(--removed-soft); border-color: transparent; color: var(--removed); }
+.chip.warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+a.chip:hover { text-decoration: none; border-color: var(--accent); }
+a.chip.cur:hover { filter: brightness(.95); }
 ol.lessons { margin: 4px 0 6px; padding-left: 22px; }
-ol.lessons li { padding: 3px 0; }
+ol.lessons li { padding: 4px 0; }
 .lrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .older { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
 .nocopy { color: var(--muted); }
-.extra { margin-top: 6px; font-size: 13px; }
+.extra { margin-top: 6px; font-size: 13px; border: 0; background: none; }
+.extra:hover { border: 0; }
 .extra summary { padding: 4px 0; font-size: 13px; color: var(--muted); }
 .extra ul { margin: 0; padding-left: 20px; }
 .empty { color: var(--muted); padding: 24px 0; }
-.stats { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
-.stats b { color: var(--text); }
-mark { background: #ffe58f; color: inherit; border-radius: 2px; }
-.hide { display: none !important; }
+mark { background: var(--mark); color: inherit; border-radius: 2px; }
+
+@media (max-width: 800px) {
+  .page { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "side" "content"; padding: 0 16px 32px; }
+  .topbar .in, .crumbs .in { padding-left: 16px; padding-right: 16px; }
+  .side { padding-top: 8px; }
+  .side .sticky { position: static; }
+  .hero h1 { font-size: 38px; }
+  .hero .sub { font-size: 16px; }
+  .inner { padding-left: 14px; padding-right: 10px; }
+  .fgroup { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .fgroup h3 { flex-basis: 100%; }
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>FME Academy Backup Navigator</h1>
+<div class="topbar"><div class="in">
+  <a href="https://academy.safe.com/" title="FME Academy"><img src="__LOGO__" alt="FME Academy"></a>
+  <span class="name">Backup Navigator</span>
+</div></div>
+<nav class="crumbs" aria-label="Breadcrumb"><div class="in">
+  <a href="https://academy.safe.com/page/full-catalog">FME Academy</a><span class="sep">/</span><b>Backup Navigator</b>
+</div></nav>
+<div class="page">
+  <div class="hero">
+    <h1>Backup Navigator</h1>
     <div class="sub" id="sub"></div>
     <div class="stats" id="stats"></div>
-    <div class="controls">
-      <input type="search" id="q" placeholder="Search lessons, courses and paths…" aria-label="Search">
-      <div class="tabs" id="tabs" role="group" aria-label="Show"></div>
-      <label class="opt"><input type="checkbox" id="showMissing"> Show lessons with no backup</label>
-    </div>
   </div>
-</header>
-<main><div class="wrap" id="root"></div></main>
+  <aside class="side" aria-label="Filters"><div class="sticky">
+    <div class="search"><input type="search" id="q" placeholder="Search lessons, courses and paths" aria-label="Search"></div>
+    <div class="siderow"><span class="meta">Filters</span><button type="button" id="reset">Reset</button></div>
+    <div class="fgroup" id="tabs" role="group" aria-label="Show"><h3>Show</h3></div>
+    <div class="fgroup"><h3>Options</h3>
+      <label><input type="checkbox" id="showMissing"> <span>Show lessons with no backup</span></label>
+    </div>
+  </div></aside>
+  <main class="content" id="root"></main>
+</div>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 (function () {
@@ -192,7 +251,9 @@ mark { background: #ffe58f; color: inherit; border-radius: 2px; }
   ];
 
   const tabs = document.getElementById('tabs');
-  const active = new Set(['current', 'versioned', 'removed', 'standalone']);
+  const DEFAULT = ['current', 'versioned', 'removed', 'standalone'];
+  const active = new Set(DEFAULT);
+  const toggles = {};
   const sectionEls = {};
   SECTIONS.forEach(s => {
     const items = s.items();
@@ -201,9 +262,11 @@ mark { background: #ffe58f; color: inherit; border-radius: 2px; }
     sectionEls[s.id] = { sec, n: items.length };
     root.append(sec);
     if (!items.length) return;
-    const b = el('button', { type: 'button', 'aria-pressed': String(active.has(s.id)) }, s.label);
-    b.onclick = () => { active.has(s.id) ? active.delete(s.id) : active.add(s.id); b.setAttribute('aria-pressed', String(active.has(s.id))); apply(); };
-    tabs.append(b);
+    const cb = el('input', { type: 'checkbox' });
+    cb.checked = active.has(s.id);
+    cb.onchange = () => { cb.checked ? active.add(s.id) : active.delete(s.id); apply(); };
+    toggles[s.id] = cb;
+    tabs.append(el('label', {}, cb, el('span', {}, s.label, ' ', el('span', { class: 'n' }, `(${items.length})`))));
   });
   const empty = el('div', { class: 'empty hide' }, 'Nothing matches.');
   root.append(empty);
@@ -214,6 +277,11 @@ mark { background: #ffe58f; color: inherit; border-radius: 2px; }
   let t;
   q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(apply, 120); });
   showMissing.addEventListener('change', apply);
+  document.getElementById('reset').onclick = () => {
+    active.clear(); DEFAULT.forEach(id => active.add(id));
+    for (const [id, cb] of Object.entries(toggles)) cb.checked = active.has(id);
+    q.value = ''; showMissing.checked = false; apply();
+  };
 
   function apply() {
     const term = q.value.trim().toLowerCase();
