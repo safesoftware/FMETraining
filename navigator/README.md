@@ -1,4 +1,7 @@
-# FME Academy Backup Navigator
+# FME Academy Backup Catalog
+
+The code lives in `navigator/` and the page is published at `s3://safeskilljar/navigator/index.html`;
+those names are kept from when it was called the Backup Navigator, so existing links keep working.
 
 Builds a single page that groups every FME Academy lesson backup in `s3://safeskilljar/` by
 learning path → course → lesson (in Academy order), with every older version of each lesson.
