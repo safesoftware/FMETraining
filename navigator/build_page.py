@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fill template.html with academy-map.json -> a single self-contained navigator page.
+"""Fill template.html with academy-map.json -> a single self-contained Backup Catalog page.
 
 usage: build_page.py MAP TEMPLATE OUT_HTML
 
